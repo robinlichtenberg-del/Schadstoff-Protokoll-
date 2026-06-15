@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schadstoff-Proben Profi</title>
+  <meta name="description" content="Mobile Offline-App für Schadstoffproben, Asbest, PAK, KMF, PCB, HSM, Labor, Fotos und Berichte.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--card2:#1f2937;--text:#f8fafc;--muted:#cbd5e1;--blue:#1d4ed8;--green:#16a34a;--red:#dc2626;--yellow:#ca8a04;--line:#334155}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(135deg,#0f172a,#111827);color:var(--text)}
+    header{position:sticky;top:0;z-index:10;background:rgba(15,23,42,.95);border-bottom:1px solid var(--line);padding:14px 16px} h1{margin:0;font-size:20px}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+    main{padding:14px;max-width:900px;margin:auto}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}.tabs button{padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);font-weight:700}.tabs button.active{background:var(--blue)}
+    section{display:none}.show{display:block}.card{background:rgba(17,24,39,.95);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 10px 25px rgba(0,0,0,.25)} h2{font-size:18px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr;gap:10px}
+    label{font-size:13px;color:var(--muted);font-weight:700} input,select,textarea{width:100%;margin-top:5px;padding:11px;border-radius:10px;border:1px solid #475569;background:#020617;color:var(--text);font-size:15px} textarea{min-height:76px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button.primary{background:var(--blue);color:white;border:0;border-radius:12px;padding:11px 14px;font-weight:800}button.secondary{background:#334155;color:white;border:0;border-radius:12px;padding:11px 14px;font-weight:800}button.danger{background:var(--red);color:white;border:0;border-radius:12px;padding:11px 14px;font-weight:800}.sample{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#020617}.pill{display:inline-block;border-radius:999px;padding:3px 8px;margin:2px;font-size:12px;font-weight:800}.open{background:#14532d}.wait{background:#713f12}.pos{background:#7f1d1d}.photo{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--line)}.small{font-size:12px;color:var(--muted)}@media(min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.tabs{grid-template-columns:repeat(4,120px)}}
+    @media print{header,.tabs,.btns,input,select,textarea,button{display:none!important}body{background:white;color:black}.card,.sample{border:1px solid #999;background:white;color:black;box-shadow:none}.show,section{display:block!important}.small,label{color:#333}}
+  </style>
+</head>
+<body>
+<header><h1>Schadstoff-Proben Profi</h1><div class="sub">Offline · Proben · Fotos · Labor · Bericht</div></header>
+<main>
+  <div class="tabs"><button class="active" data-tab="projekt">Projekt</button><button data-tab="probe">Probe</button><button data-tab="liste">Liste</button><button data-tab="bericht">Bericht</button></div>
+  <section id="projekt" class="show"><div class="card"><h2>Projekt / Objekt</h2><div class="grid">
+    <label>Kunde<input id="client" placeholder="z. B. Mustermann GmbH"></label><label>Objekt / Adresse<input id="address" placeholder="Straße, Ort, Gebäudeteil"></label>
+    <label>Auftrags-/BV-Nr.<input id="projectNo"></label><label>Probenehmer<input id="sampler" placeholder="Robin Lichtenberg"></label>
+    <label>Labor<select id="lab"><option>CRB Analyse Service GmbH</option><option>AWIA</option><option>anderes Labor</option></select></label><label>Datum<input id="date" type="date"></label>
+    <label style="grid-column:1/-1">Bemerkungen<textarea id="notes" placeholder="Zugang, Nutzung, Besonderheiten, Verdachtsbereiche..."></textarea></label>
+  </div><div class="btns"><button class="primary" onclick="saveProject()">Projekt speichern</button><button class="secondary" onclick="exportJson()">JSON sichern</button><button class="secondary" onclick="document.getElementById('importFile').click()">JSON importieren</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJson(event)"></div></div></section>
+  <section id="probe"><div class="card"><h2>Neue Probe</h2><div class="grid">
+    <label>Probennummer<input id="sno" placeholder="z. B. 001"></label><label>Schadstoff<select id="hazard"><option>Asbest</option><option>PAK</option><option>KMF</option><option>PCB</option><option>HSM</option><option>Blei</option><option>Schimmel</option><option>Unbekannt</option></select></label>
+    <label>Material<input id="material" placeholder="Putz, Kleber, AZ, Dämmung..."></label><label>Fundort<input id="location" placeholder="Raum, Wand, Boden, Fassade..."></label>
+    <label>Entnahmeart<select id="method"><option>Materialprobe</option><option>Staubprobe</option><option>Kontaktprobe</option><option>Raumluft</option></select></label><label>Menge / Verpackung<input id="amount" placeholder="z. B. 1 Beutel, ca. 20 g"></label>
+    <label>Status<select id="status"><option>offen</option><option>an Labor übergeben</option><option>in Analyse</option><option>abgeschlossen</option></select></label><label>Ergebnis<select id="result"><option>offen</option><option>positiv</option><option>negativ</option><option>nicht eindeutig</option></select></label>
+    <label>Messwert / Befund<input id="value" placeholder="z. B. Chrysotil nachgewiesen"></label><label>Empfehlung<input id="recommendation" placeholder="z. B. TRGS 519 prüfen"></label>
+    <label style="grid-column:1/-1">Foto<input id="photo" type="file" accept="image/*" capture="environment"></label>
+  </div><div class="btns"><button class="primary" onclick="addSample()">Probe speichern</button><button class="secondary" onclick="clearSample()">Eingabe leeren</button></div></div></section>
+  <section id="liste"><div class="card"><h2>Probenliste</h2><label>Suche / Filter<input id="q" oninput="renderList()" placeholder="Nummer, Material, Fundort, Ergebnis..."></label><div id="list"></div></div></section>
+  <section id="bericht"><div class="card"><h2>Bericht</h2><div id="report"></div><div class="btns"><button class="primary" onclick="window.print()">Drucken / PDF</button><button class="secondary" onclick="exportCsv()">CSV exportieren</button><button class="danger" onclick="resetAll()">Alles löschen</button></div></div></section>
+</main>
+<script>
+const KEY='schadstoff-profi-v2'; let state={project:{date:new Date().toISOString().slice(0,10)},samples:[]};
+function load(){try{state=JSON.parse(localStorage.getItem(KEY))||state}catch(e){} fillProject(); renderAll()} function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function fillProject(){['client','address','projectNo','sampler','lab','date','notes'].forEach(id=>{if(document.getElementById(id))document.getElementById(id).value=state.project[id]||''}); if(!date.value)date.value=new Date().toISOString().slice(0,10)}
+function saveProject(){['client','address','projectNo','sampler','lab','date','notes'].forEach(id=>state.project[id]=document.getElementById(id).value); save(); alert('Projekt gespeichert')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('section').forEach(s=>s.classList.remove('show'));document.getElementById(b.dataset.tab).classList.add('show');renderAll()});
+function addSample(){const ids=['sno','hazard','material','location','method','amount','status','result','value','recommendation'];let s={id:Date.now(),created:new Date().toLocaleString('de-DE')};ids.forEach(id=>s[id]=document.getElementById(id).value); const f=photo.files[0]; if(f){const r=new FileReader();r.onload=()=>{s.photo=r.result;state.samples.push(s);save();clearSample();alert('Probe gespeichert')};r.readAsDataURL(f)}else{state.samples.push(s);save();clearSample();alert('Probe gespeichert')}}
+function clearSample(){['sno','material','location','amount','value','recommendation'].forEach(id=>document.getElementById(id).value='');photo.value=''}
+function pill(r){return r==='positiv'?'pos':r==='offen'?'wait':'open'}
+function renderList(){const q=(document.getElementById('q')?.value||'').toLowerCase(); list.innerHTML=state.samples.filter(s=>JSON.stringify(s).toLowerCase().includes(q)).map(s=>`<div class="sample"><b>Probe ${esc(s.sno||s.id)}</b> <span class="pill ${pill(s.result)}">${esc(s.result)}</span><br><span class="small">${esc(s.hazard)} · ${esc(s.material)} · ${esc(s.location)}</span><p>${esc(s.value||'')}</p>${s.photo?`<img class="photo" src="${s.photo}">`:''}<div class="btns"><button class="secondary" onclick="delSample(${s.id})">Löschen</button></div></div>`).join('')||'<p class="small">Noch keine Proben erfasst.</p>'}
+function renderReport(){const p=state.project; report.innerHTML=`<h2>Schadstoff-Probenbericht</h2><p><b>Kunde:</b> ${esc(p.client||'')}<br><b>Objekt:</b> ${esc(p.address||'')}<br><b>Auftrag:</b> ${esc(p.projectNo||'')}<br><b>Probenehmer:</b> ${esc(p.sampler||'')}<br><b>Labor:</b> ${esc(p.lab||'')}<br><b>Datum:</b> ${esc(p.date||'')}</p><p>${esc(p.notes||'')}</p>`+state.samples.map(s=>`<div class="sample"><b>Probe ${esc(s.sno||'')}</b> · ${esc(s.hazard)} · ${esc(s.result)}<br><b>Material:</b> ${esc(s.material)}<br><b>Fundort:</b> ${esc(s.location)}<br><b>Befund:</b> ${esc(s.value)}<br><b>Empfehlung:</b> ${esc(s.recommendation)}${s.photo?`<br><img class="photo" src="${s.photo}">`:''}</div>`).join('')}
+function renderAll(){renderList();renderReport()} function delSample(id){if(confirm('Probe löschen?')){state.samples=state.samples.filter(s=>s.id!==id);save()}}
+function resetAll(){if(confirm('Alle Daten auf diesem Gerät löschen?')){localStorage.removeItem(KEY);location.reload()}}
+function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function download(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function exportJson(){saveProject();download('schadstoff-proben-backup.json',JSON.stringify(state,null,2))} function importJson(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state=JSON.parse(r.result);save();fillProject();alert('Importiert')};r.readAsText(f)}
+function exportCsv(){const rows=[['Probe','Schadstoff','Material','Fundort','Entnahme','Status','Ergebnis','Befund','Empfehlung'],...state.samples.map(s=>[s.sno,s.hazard,s.material,s.location,s.method,s.status,s.result,s.value,s.recommendation])];download('schadstoff-proben.csv',rows.map(r=>r.map(x=>'"'+String(x||'').replace(/"/g,'""')+'"').join(';')).join('\n'))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js'))} load();
+</script>
+</body>
+</html>
